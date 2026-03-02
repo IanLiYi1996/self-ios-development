@@ -1,10 +1,3 @@
-//
-//  PersonalLearningApp.swift
-//  PersonalLearning
-//
-//  Created by Li, Yi on 2026/3/2.
-//
-
 import SwiftUI
 import CoreData
 
@@ -14,7 +7,7 @@ struct PersonalLearningApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            HomeView(context: persistenceController.container.viewContext)
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
         }
     }

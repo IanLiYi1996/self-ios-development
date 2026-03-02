@@ -1,10 +1,3 @@
-//
-//  Persistence.swift
-//  PersonalLearning
-//
-//  Created by Li, Yi on 2026/3/2.
-//
-
 import CoreData
 
 struct PersistenceController {
@@ -14,15 +7,27 @@ struct PersistenceController {
     static let preview: PersistenceController = {
         let result = PersistenceController(inMemory: true)
         let viewContext = result.container.viewContext
-        for _ in 0..<10 {
-            let newItem = Item(context: viewContext)
-            newItem.timestamp = Date()
-        }
+
+        // 创建预览用的示例食谱
+        let sampleRecipe = Recipe(context: viewContext)
+        sampleRecipe.id = UUID()
+        sampleRecipe.title = "番茄炒蛋"
+        sampleRecipe.rawIngredients = "番茄, 鸡蛋"
+        sampleRecipe.createdAt = Date()
+
+        let ingredients = [
+            IngredientItem(name: "番茄", amount: "2个"),
+            IngredientItem(name: "鸡蛋", amount: "3个"),
+            IngredientItem(name: "盐", amount: "适量")
+        ]
+        let steps = ["番茄洗净切块", "鸡蛋打散", "热锅炒蛋", "加入番茄翻炒", "调味出锅"]
+
+        sampleRecipe.ingredients = String(data: try! JSONEncoder().encode(ingredients), encoding: .utf8)
+        sampleRecipe.steps = String(data: try! JSONEncoder().encode(steps), encoding: .utf8)
+
         do {
             try viewContext.save()
         } catch {
-            // Replace this implementation with code to handle the error appropriately.
-            // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
             let nsError = error as NSError
             fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
         }
@@ -36,22 +41,11 @@ struct PersistenceController {
         if inMemory {
             container.persistentStoreDescriptions.first!.url = URL(fileURLWithPath: "/dev/null")
         }
-        container.loadPersistentStores(completionHandler: { (storeDescription, error) in
+        container.loadPersistentStores { _, error in
             if let error = error as NSError? {
-                // Replace this implementation with code to handle the error appropriately.
-                // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-
-                /*
-                 Typical reasons for an error here include:
-                 * The parent directory does not exist, cannot be created, or disallows writing.
-                 * The persistent store is not accessible, due to permissions or data protection when the device is locked.
-                 * The device is out of space.
-                 * The store could not be migrated to the current model version.
-                 Check the error message to determine what the actual problem was.
-                 */
                 fatalError("Unresolved error \(error), \(error.userInfo)")
             }
-        })
+        }
         container.viewContext.automaticallyMergesChangesFromParent = true
     }
 }
